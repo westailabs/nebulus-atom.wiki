@@ -75,10 +75,13 @@ Nebulus Atom requires a local LLM server with an OpenAI-compatible API. Supporte
 
 | Server | URL | Notes |
 |--------|-----|-------|
-| [Nebulus](https://github.com/jlwestsr/nebulus) | `http://localhost:5000/v1` | Custom server |
-| [Ollama](https://ollama.ai) | `http://localhost:11434/v1` | Easy setup |
+| [Nebulus Prime](https://github.com/jlwestsr/nebulus-prime) | `http://localhost:5000/v1` | Linux — Docker Compose, TabbyAPI/ExLlamaV2, NVIDIA GPU |
+| [Nebulus Edge](https://github.com/jlwestsr/nebulus-edge) | `http://localhost:5000/v1` | macOS — bare-metal MLX, Apple Silicon |
+| [Ollama](https://ollama.ai) | `http://localhost:11434/v1` | Easy setup, cross-platform |
 | [TabbyAPI](https://github.com/theroyallab/tabbyAPI) | `http://localhost:5000/v1` | ExLlamaV2 backend |
 | [vLLM](https://github.com/vllm-project/vllm) | `http://localhost:8000/v1` | High throughput |
+
+> **Note:** [Nebulus Prime](https://github.com/jlwestsr/nebulus-prime) and [Nebulus Edge](https://github.com/jlwestsr/nebulus-edge) are companion projects that provide turnkey local LLM infrastructure. Prime targets Linux with NVIDIA GPUs; Edge targets macOS with Apple Silicon. Either will give you a fully configured OpenAI-compatible server for Nebulus Atom.
 
 The server must support the `/v1/chat/completions` endpoint with tool calling.
 
