@@ -4,7 +4,7 @@
 
 - **Python 3.12+**
 - **Git**
-- **A local LLM server** running an OpenAI-compatible API (Nebulus, Ollama, TabbyAPI, vLLM, etc.)
+- **A local LLM server** running an OpenAI-compatible API ([Nebulus Prime](https://github.com/jlwestsr/nebulus-prime), [Nebulus Edge](https://github.com/jlwestsr/nebulus-edge), Ollama, TabbyAPI, vLLM, etc.)
 - **Docker** (required for Nebulus Swarm)
 - **Slack workspace** (required for Swarm Overlord)
 

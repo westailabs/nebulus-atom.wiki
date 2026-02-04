@@ -1,6 +1,6 @@
 # Nebulus Atom Wiki
 
-**Nebulus Atom** is a professional, autonomous AI engineer CLI that interacts with a local LLM server (Nebulus/Ollama) to assist with software engineering tasks. It includes **Nebulus Swarm**, a multi-agent orchestration system that autonomously processes GitHub issues at scale.
+**Nebulus Atom** is a professional, autonomous AI engineer CLI that interacts with a local LLM server ([Nebulus Prime](https://github.com/jlwestsr/nebulus-prime)/[Nebulus Edge](https://github.com/jlwestsr/nebulus-edge)/Ollama) to assist with software engineering tasks. It includes **Nebulus Swarm**, a multi-agent orchestration system that autonomously processes GitHub issues at scale.
 
 ## Quick Links
 
