@@ -12,6 +12,7 @@
 ## Nebulus Swarm
 - [[Nebulus Swarm]]
 - [[Swarm Overlord]]
+- [[Overlord CLI]]
 - [[Swarm Minion]]
 - [[Swarm Dashboard]]
 - [[Model Router]]

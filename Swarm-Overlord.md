@@ -1,11 +1,70 @@
 # Swarm Overlord
 
-The Overlord is the control plane of Nebulus Swarm. It receives commands via Slack, manages minion containers through Docker, tracks state in SQLite, and coordinates the full work lifecycle.
+The Overlord is the **cross-project meta-orchestrator** of Nebulus Swarm. Beyond managing individual minions, it understands project relationships, dependency graphs, and blast radius across your entire ecosystem.
 
-## Components
+## Architecture
+
+The Overlord operates in two modes:
+
+1. **Meta-Orchestrator** (Phases 1-2): Project discovery, dependency tracking, scope analysis, and autonomy
+2. **Control Plane** (Original): Slack/Docker minion dispatch and coordination
+
+## Phase 1-2: Meta-Orchestration
+
+### Registry
+Project configuration and dependency management using `overlord.yml` files:
+
+- Discovers all projects in your workspace
+- Loads project metadata (name, path, dependencies, test commands)
+- Builds dependency order using Kahn's algorithm
+- Validates circular dependencies
+
+### Scanner
+Git state and health monitoring across all projects:
+
+- Scans for uncommitted changes, unpushed commits
+- Detects active branches and their status
+- Runs test suites and reports health
+- Tracks last commit timestamps
+
+### Dependency Graph
+DAG traversal and impact analysis:
+
+- Find upstream dependencies (what this project depends on)
+- Find downstream dependents (what depends on this project)
+- Calculate affected projects by a change
+- Render ASCII dependency trees
+- Extract subgraphs for specific projects
+
+### Action Scope
+Blast radius evaluation for changes:
+
+- Categorizes changes: local, upstream, downstream, cross-cutting
+- Computes affected project sets
+- Evaluates autonomy suitability (can this be auto-dispatched?)
+- Confidence scoring based on scope and test health
+
+### Memory
+Cross-project observation store (SQLite):
+
+- Remember key decisions, patterns, gotchas across projects
+- Search observations by keyword or project
+- Tag observations with categories and confidence
+- Prune stale observations
+- Export/import for sharing
+
+### Autonomy Engine
+Confidence-based auto-dispatch logic:
+
+- Scores changes on: scope, test health, recent failures, observation history
+- Recommends human review vs. auto-dispatch
+- Suggests reviewer assignments based on affected projects
+- Tracks dispatch outcomes for learning
+
+## Phase 0: Control Plane Components
 
 ```
-Overlord
+Overlord Control Plane
 ├── SlackBot          # Slack integration (Socket Mode)
 ├── LLMCommandParser  # Natural language command parsing
 ├── DockerManager     # Container lifecycle management

@@ -27,7 +27,12 @@ Nebulus Atom is an AI-powered CLI agent that:
 
 Nebulus Swarm extends Nebulus Atom into a multi-agent system:
 
-- **Overlord** orchestrates work via Slack commands or cron schedules
+- **Overlord** - Cross-project meta-orchestrator with:
+  - Registry & Scanner for project discovery and dependency tracking
+  - Dependency graph with blast radius analysis
+  - Cross-project memory for persistent observations
+  - Autonomy engine with confidence scoring
+  - Slack/cron orchestration for minion dispatch
 - **Minions** are containerized agents that clone repos, work on issues, and create PRs
 - **Model Router** routes simple tasks to lightweight models and complex tasks to heavyweight models
 - **Dashboard** provides a Streamlit web UI for monitoring swarm activity
@@ -35,10 +40,10 @@ Nebulus Swarm extends Nebulus Atom into a multi-agent system:
 
 ## Project Status
 
-- **Version:** 0.1.0
+- **Version:** 2.1.0
 - **Python:** 3.12+
 - **License:** See repository
-- **376 tests passing**
+- **936 tests passing**
 
 ## Architecture Overview
 
@@ -52,10 +57,17 @@ nebulus-atom/
 │   └── main.py            # Entry point
 │
 ├── nebulus_swarm/          # Multi-agent swarm system
-│   ├── overlord/           # Control plane (Slack, Docker, State)
+│   ├── overlord/           # Meta-orchestrator
+│   │   ├── registry.py     # Project config & dependency tracking
+│   │   ├── scanner.py      # Git state & health across repos
+│   │   ├── graph.py        # Dependency graph & blast radius
+│   │   ├── memory.py       # Cross-project observation store
+│   │   ├── autonomy.py     # Confidence scoring & auto-dispatch
+│   │   ├── action_scope.py # Scope evaluation for changes
+│   │   └── main.py         # Slack/Docker/State control plane
 │   ├── minion/             # Worker agents (GitHub, LLM, Tools)
 │   ├── dashboard/          # Streamlit monitoring UI
 │   └── reviewer/           # Automated PR review
 │
-└── tests/                  # 376 tests (pytest)
+└── tests/                  # 936 tests (pytest)
 ```
