@@ -78,11 +78,12 @@ python3 -m pytest tests/ -v -s
 | `test_overlord_e2e.py` | 8 | Phase 2 end-to-end integration |
 | `test_overlord_slack_commands.py` | 31 | Slack command parsing, handlers, async wrapping, formatting |
 | `test_overlord_proposal_manager.py` | 23 | Proposal lifecycle, SQLite store, thread mapping, expiry |
-| `test_overlord_daemon.py` | 25 | Daemon lifecycle, scheduler, task execution, graceful shutdown |
+| `test_overlord_daemon.py` | 36 | Daemon lifecycle, scheduler, task execution, graceful shutdown, PID file management |
 | `test_overlord_detectors.py` | 24 | Stale branch, ahead-of-main, failing test detection |
 | `test_overlord_notifications.py` | 19 | Urgent alerts, buffered accumulation, daily digest |
 | `test_overlord_phase3_e2e.py` | 10 | Full Phase 3 lifecycle: daemon → detect → propose → approve → notify |
 | `test_overlord_cli.py` | 21 | CLI command registration and output |
+| `test_overlord_commands.py` | 33 | CLI command integration: status, scan, discover, config, graph, memory, scope, autonomy, daemon lifecycle |
 
 ### Agent Harness Tests
 

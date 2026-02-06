@@ -238,14 +238,32 @@ nebulus-atom overlord memory prune --days 90 --min-confidence medium
 
 ### `overlord daemon`
 
-Start the background daemon with scheduled sweeps and Slack integration.
+Manage the background daemon lifecycle — start, stop, restart, and check status. Uses a PID file at `~/.atom/overlord/daemon.pid` for reliable process discovery.
 
 ```bash
 # Start the daemon
 nebulus-atom overlord daemon start
+
+# Check if daemon is running
+nebulus-atom overlord daemon status
+
+# Stop a running daemon (sends SIGTERM, waits up to 5s)
+nebulus-atom overlord daemon stop
+
+# Restart (stop + start)
+nebulus-atom overlord daemon restart
 ```
 
-**What it does:**
+**Actions:**
+
+| Action | Description |
+|--------|-------------|
+| `start` | Launch the daemon. Refuses if already running. |
+| `status` | Show running/stopped state and PID. Detects stale PID files. |
+| `stop` | Send SIGTERM to running daemon, wait for clean exit. |
+| `restart` | Stop (if running) then start. |
+
+**What the daemon does:**
 - Connects to Slack via Socket Mode (if tokens set)
 - Runs scheduled tasks via croniter (scan, test-all, clean-stale-branches)
 - Routes detections through the ProposalManager for approval

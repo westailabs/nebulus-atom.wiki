@@ -86,14 +86,15 @@ Approval lifecycle with Slack thread binding (`proposal_manager.py`):
 - Auto-expires pending proposals after configurable TTL
 - SQLite-backed persistent proposal store
 
-### Background Daemon (25 tests)
-Persistent daemon process with scheduled sweeps (`overlord_daemon.py`):
+### Background Daemon (36 tests)
+Persistent daemon process with scheduled sweeps and PID-based lifecycle management (`overlord_daemon.py`):
 
+- **PID file** at `~/.atom/overlord/daemon.pid` for reliable process discovery
 - **croniter-based scheduler** for configurable task execution
 - **Scheduled tasks**: `scan` (hourly), `test-all` (nightly), `clean-stale-branches` (weekly)
-- Graceful shutdown via SIGINT/SIGTERM
+- Graceful shutdown via SIGINT/SIGTERM with PID file cleanup
 - Automatic Slack bot connection when tokens are available
-- CLI: `nebulus-atom overlord daemon start`
+- CLI: `nebulus-atom overlord daemon start|status|stop|restart`
 
 ### Proactive Detectors (24 tests)
 Issue detection patterns (`detectors.py`):

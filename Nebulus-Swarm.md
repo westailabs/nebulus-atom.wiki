@@ -153,10 +153,13 @@ The Overlord manages issue lifecycle through labels:
 
 ## Daemon Mode (Phase 3)
 
-The Overlord can run as a persistent background daemon with scheduled sweeps:
+The Overlord can run as a persistent background daemon with scheduled sweeps. Full lifecycle management via CLI:
 
 ```bash
-nebulus-atom overlord daemon start
+nebulus-atom overlord daemon start     # Launch (refuses if already running)
+nebulus-atom overlord daemon status    # Check running state and PID
+nebulus-atom overlord daemon stop      # Graceful SIGTERM + wait
+nebulus-atom overlord daemon restart   # Stop + start
 ```
 
 **Scheduled tasks** (configurable via `overlord.yml`):

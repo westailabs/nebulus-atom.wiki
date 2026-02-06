@@ -94,7 +94,7 @@ Multi-project Slack commands via `@atom` mentions: `status`, `scan`, `merge`, `r
 Approval workflow with Slack thread binding. Proposals flow through: `pending` → `approved` → `executing` → `completed` (or `denied`/`expired`). Thread replies control execution. SQLite-backed persistent store with auto-expiry.
 
 ### Background Daemon (Phase 3)
-Persistent process with croniter-based scheduling. Runs hourly health scans, nightly test sweeps, and weekly stale branch detection. Graceful shutdown via SIGINT/SIGTERM. Automatic Slack bot connection.
+Persistent process with croniter-based scheduling and PID-based lifecycle management. Runs hourly health scans, nightly test sweeps, and weekly stale branch detection. Full CLI lifecycle: `overlord daemon start|status|stop|restart`. PID file at `~/.atom/overlord/daemon.pid` enables reliable process discovery. Graceful shutdown via SIGINT/SIGTERM with automatic PID cleanup.
 
 ### Proactive Detection (Phase 3)
 Three built-in detectors run during scheduled scans:

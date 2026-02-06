@@ -241,17 +241,20 @@ OverlordDaemon
 └── Signal Handler                # SIGINT/SIGTERM → graceful stop
 ```
 
-### Graceful Shutdown
+### Stopping the Daemon
 
-The daemon handles SIGINT and SIGTERM for clean shutdown:
-
-1. Sets the shutdown event
-2. Cancels scheduler, Slack bot, and cleanup tasks
-3. Waits for in-progress tasks to complete
-4. Stops the Slack bot connection
-5. Logs shutdown complete
+The daemon supports proper lifecycle management via the CLI:
 
 ```bash
+# Check status
+nebulus-atom overlord daemon status
+
+# Stop gracefully (sends SIGTERM, waits up to 5s)
+nebulus-atom overlord daemon stop
+
+# Restart (stop + start)
+nebulus-atom overlord daemon restart
+
 # If running in foreground
 Ctrl+C
 
@@ -261,10 +264,22 @@ sudo systemctl stop overlord-daemon
 pm2 stop overlord-daemon
 ```
 
+### Graceful Shutdown
+
+The daemon handles SIGINT and SIGTERM for clean shutdown:
+
+1. Sets the shutdown event
+2. Cancels scheduler, Slack bot, and cleanup tasks
+3. Waits for in-progress tasks to complete
+4. Stops the Slack bot connection
+5. Removes the PID file
+6. Logs shutdown complete
+
 ### Persistent State
 
 | Data | Location | Description |
 |------|----------|-------------|
+| PID file | `~/.atom/overlord/daemon.pid` | Running daemon process ID |
 | Proposals DB | `~/.atom/overlord/proposals.db` | Pending/completed proposals |
 | Memory DB | `~/.atom/overlord/memory.db` | Cross-project observations |
 | State DB | `/var/lib/overlord/state.db` | Minion state (Phase 0) |

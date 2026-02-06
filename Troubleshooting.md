@@ -259,10 +259,28 @@ pip install -r requirements.txt
 - A scheduled task is mid-execution (the daemon waits for it to complete)
 - The Slack bot has an active connection that's slow to close
 
-**Fix**: Send SIGTERM and wait up to 10 seconds. If it doesn't stop:
+**Fix**: Use the CLI stop command, which sends SIGTERM and waits up to 5 seconds:
 ```bash
-# Force kill (last resort — may leave stale proposal state)
+nebulus-atom overlord daemon stop
+```
+
+If that fails or times out:
+```bash
+# Force kill (last resort — may leave stale PID file and proposal state)
 kill -9 $(pgrep -f "overlord daemon")
+# Clean up stale PID file
+rm -f ~/.atom/overlord/daemon.pid
+```
+
+### Stale PID file
+
+**Symptom**: `overlord daemon status` shows "Stale PID file (PID XXXXX is not running)".
+
+**Cause**: The daemon crashed or was force-killed without clean shutdown, leaving behind `~/.atom/overlord/daemon.pid`.
+
+**Fix**: The `start` and `stop` commands handle stale PID files automatically. You can also remove it manually:
+```bash
+rm -f ~/.atom/overlord/daemon.pid
 ```
 
 ### Proposals database locked
@@ -274,9 +292,9 @@ kill -9 $(pgrep -f "overlord daemon")
 - A crashed daemon left a write lock
 
 **Fix**:
-1. Ensure only one daemon instance is running:
+1. Check if the daemon is running:
    ```bash
-   pgrep -af "overlord daemon"
+   nebulus-atom overlord daemon status
    ```
 2. If the database is locked after a crash, the lock clears automatically after a few seconds
 3. As a last resort, copy and replace:
