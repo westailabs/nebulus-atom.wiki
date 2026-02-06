@@ -1,6 +1,6 @@
 # Features
 
-Nebulus Atom includes 25+ features organized into core capabilities, developer tools, and advanced features.
+Nebulus Atom includes 30+ features organized into core capabilities, developer tools, advanced features, and Overlord meta-orchestration.
 
 ## Core Capabilities
 
@@ -69,6 +69,43 @@ Streamlit-based dashboard showing tool usage, response times, token consumption,
 
 ### GitHub Integration
 Tools for interacting with GitHub: reading issues, creating PRs, managing labels.
+
+## Overlord Meta-Orchestration
+
+### Project Registry & Scanner (Phase 1)
+Multi-repo discovery via `overlord.yml` with dependency tracking, topological ordering (Kahn's algorithm), and circular dependency detection. Health scanner monitors git state, test health, and branch status across all projects.
+
+### Dependency Graph (Phase 1)
+DAG traversal for upstream/downstream analysis, blast radius calculation, affected project sets, and ASCII tree rendering. Used by dispatch and autonomy engines to understand change impact.
+
+### Cross-Project Memory (Phase 1)
+SQLite-backed observation store for remembering patterns, gotchas, and decisions across projects. Supports search by keyword/project/category, confidence tagging, and automatic pruning.
+
+### Autonomy Engine (Phase 2)
+Confidence-based auto-dispatch with cautious/proactive/scheduled levels. Scores changes on scope, test health, and observation history. Per-project overrides and pre-approved action lists.
+
+### Multi-Repo Dispatch (Phase 2)
+Executes tasks across projects in dependency order with rollback support. TaskParser converts natural language commands into DispatchPlans with scope analysis.
+
+### Slack Command Router (Phase 3)
+Multi-project Slack commands via `@atom` mentions: `status`, `scan`, `merge`, `release`, `autonomy`, `memory`, `approve`, `deny`, `help`. Bridges async Slack handlers to sync Phase 2 modules via `asyncio.to_thread()`.
+
+### Proposal Manager (Phase 3)
+Approval workflow with Slack thread binding. Proposals flow through: `pending` → `approved` → `executing` → `completed` (or `denied`/`expired`). Thread replies control execution. SQLite-backed persistent store with auto-expiry.
+
+### Background Daemon (Phase 3)
+Persistent process with croniter-based scheduling. Runs hourly health scans, nightly test sweeps, and weekly stale branch detection. Graceful shutdown via SIGINT/SIGTERM. Automatic Slack bot connection.
+
+### Proactive Detection (Phase 3)
+Three built-in detectors run during scheduled scans:
+- **StaleBranchDetector** — branches with no activity for N days
+- **AheadOfMainDetector** — develop branches with unmerged commits
+- **FailingTestDetector** — projects with test failures or missing tests
+
+Results are filtered by autonomy level and routed to Slack or the proposal system.
+
+### Notification System (Phase 3)
+Dual-mode alert routing: urgent notifications post immediately to Slack, while routine events accumulate into a daily digest. Categories tracked: detections, proposals created/approved/denied, executions, health checks, test sweeps.
 
 ## Feature Documentation
 
