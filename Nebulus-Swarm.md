@@ -1,6 +1,6 @@
 # Nebulus Swarm
 
-Nebulus Swarm is a multi-agent orchestration system that autonomously processes GitHub issues. An **Overlord** receives work requests via Slack or cron schedules, spawns containerized **Minion** agents that clone repos, work on issues, create PRs, and report results back.
+Nebulus Swarm is a multi-agent orchestration system that autonomously processes GitHub issues and manages cross-project ecosystems. An **Overlord** receives work requests via Slack or cron schedules, spawns containerized **Minion** agents that clone repos, work on issues, create PRs, and report results back. In daemon mode (Phase 3), the Overlord runs as a persistent background process with scheduled health checks, proactive detection, approval workflows, and daily digest notifications.
 
 ## Architecture
 
@@ -27,6 +27,11 @@ Nebulus Swarm is a multi-agent orchestration system that autonomously processes 
 | Component | Description | Details |
 |-----------|-------------|---------|
 | **Overlord** | Control plane | Slack integration, Docker management, state tracking |
+| **Overlord Daemon** | Background mode | Scheduled sweeps, proactive detection, notifications |
+| **Slack Commands** | Multi-project router | status, scan, merge, release, autonomy, memory, help |
+| **Proposal Manager** | Approval workflows | Slack thread-based approve/deny with auto-expiry |
+| **Detectors** | Proactive monitoring | Stale branches, ahead-of-main, failing tests |
+| **Notifications** | Alert routing | Urgent alerts + daily digest with category tracking |
 | **Minion** | Worker agent | Clones repos, works on issues, creates PRs |
 | **Model Router** | LLM selection | Routes tasks to appropriate models by complexity |
 | **Dashboard** | Monitoring UI | Streamlit web app with live status and analytics |
@@ -100,6 +105,8 @@ The Overlord spawns a Minion, which clones the repo, reads the issue, implements
 
 ## Slack Commands
 
+### Minion Commands (Phase 0)
+
 | Command | Description |
 |---------|-------------|
 | `work on owner/repo#42` | Spawn a minion to work on an issue |
@@ -114,6 +121,24 @@ Natural language variants are also supported via the LLM command parser:
 - "what's the status of the swarm?"
 - "stop all minions"
 
+### Overlord Commands (Phase 3)
+
+When running in daemon mode, `@atom` mentions route through the `SlackCommandRouter`:
+
+| Command | Description |
+|---------|-------------|
+| `@atom status [project]` | Ecosystem or single project health |
+| `@atom scan [project]` | Deep scan with proactive detection |
+| `@atom merge <project> <src> to <tgt>` | Propose a merge (approval required) |
+| `@atom release <project> <version>` | Coordinated release workflow |
+| `@atom autonomy [level]` | Show or change autonomy level |
+| `@atom memory <query>` | Search cross-project observations |
+| `@atom approve <id>` | Approve a pending proposal |
+| `@atom deny <id>` | Deny a pending proposal |
+| `@atom help` | List all commands |
+
+Proposals are posted to Slack with scope summaries. Reply "approve" or "deny" in the thread to control execution. Proposals auto-expire after 30 minutes.
+
 ## GitHub Labels
 
 The Overlord manages issue lifecycle through labels:
@@ -125,6 +150,30 @@ The Overlord manages issue lifecycle through labels:
 | `in-review` | PR created, awaiting review |
 | `needs-attention` | Minion failed, human review needed |
 | `high-priority` | Processed before normal priority |
+
+## Daemon Mode (Phase 3)
+
+The Overlord can run as a persistent background daemon with scheduled sweeps:
+
+```bash
+nebulus-atom overlord daemon start
+```
+
+**Scheduled tasks** (configurable via `overlord.yml`):
+- `scan` — Hourly ecosystem health check with proactive detection
+- `test-all` — Nightly test sweep across all projects
+- `clean-stale-branches` — Weekly stale branch detection
+
+**Proactive detection** runs automatically during scans:
+- Stale branches with no activity for N days
+- Develop branches ahead of main with unmerged commits
+- Projects with failing or missing tests
+
+**Notifications** are routed by urgency:
+- **Urgent** — Immediate Slack post for critical events
+- **Buffered** — Accumulated into a daily digest with health checks, detections, proposals, and executions
+
+See [[Swarm Overlord]] and [[Overlord CLI]] for full details.
 
 ## Related Pages
 
