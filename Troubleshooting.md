@@ -155,6 +155,154 @@ rm /var/lib/overlord/state.db
 docker restart overlord
 ```
 
+## Overlord Daemon Issues (Phase 3)
+
+### Daemon starts but no scheduled tasks fire
+
+**Symptom**: Daemon logs "Overlord daemon starting..." but no tasks execute.
+
+**Checklist**:
+1. Verify `overlord.yml` has a `schedule:` section with valid cron expressions
+2. Check that tasks are enabled (`enabled: true` or omitted — default is enabled)
+3. Look for "Invalid cron" errors in the logs — malformed cron expressions are silently skipped
+4. The scheduler sleeps until the next fire time — an hourly task won't fire immediately on startup
+
+```bash
+# Verify schedule is loaded
+nebulus-atom overlord daemon start
+# Look for: "Scheduled task 'scan' with cron '0 * * * *' (next: ...)"
+```
+
+### Slack commands not responding
+
+**Symptom**: `@atom status` in Slack gets no response.
+
+**Checklist**:
+1. Verify all three Slack tokens are set: `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN`, `SLACK_CHANNEL_ID`
+2. Check daemon logs for "Slack bot configured for channel ..." — if missing, tokens aren't loaded
+3. Verify the bot is invited to the channel
+4. Ensure the message starts with the bot mention (the bot name must match)
+5. Check for "Slack bot crashed" in logs — indicates a connection failure
+
+**Common fix**: If the daemon says "Slack tokens not set — running without Slack integration", your environment variables aren't reaching the process. Check your `.env` file or service configuration.
+
+### Proposals not receiving thread replies
+
+**Symptom**: Replying "approve" in a proposal thread does nothing.
+
+**Checklist**:
+1. Verify you're replying **in the thread**, not as a new message in the channel
+2. Check that the Slack app has `channels:history` scope (needed to read thread replies)
+3. Look for the proposal in the database:
+   ```bash
+   sqlite3 ~/.atom/overlord/proposals.db "SELECT id, state, thread_ts FROM proposals"
+   ```
+4. If `thread_ts` is NULL, the proposal wasn't posted to Slack (missing Slack bot)
+
+### Proposals auto-expiring too quickly
+
+**Symptom**: Proposals expire before you can approve them.
+
+**Fix**: The default TTL is 30 minutes. The cleanup loop runs every 5 minutes. If proposals expire faster than expected, check:
+
+1. System clock — the daemon uses UTC timestamps
+2. Whether another process is modifying the proposals database
+3. Logs for "Cleaning up expired proposals" entries
+
+### Detections not appearing in Slack
+
+**Symptom**: Scheduled scans run but no detection results are posted.
+
+**Possible causes**:
+- **Autonomy filtering**: Detections are filtered by the current autonomy level. In `cautious` mode, all detections are reported. In `proactive` mode, only high-severity detections pass through
+- **No issues found**: If all projects are healthy, there's nothing to report
+- **No Slack bot**: In headless mode, detections are logged but not posted
+
+**Debug**:
+```bash
+# Run a manual scan to see detections
+@atom scan
+
+# Check autonomy level
+@atom autonomy
+```
+
+### Daily digest not sending
+
+**Symptom**: No daily digest appears in Slack.
+
+**Checklist**:
+1. Verify `digest_enabled: true` in `overlord.yml` notifications config
+2. Check that the digest cron has fired — default is `0 8 * * *` (8 AM UTC)
+3. If the buffer is empty (no events since last digest), no digest is sent — this is by design
+4. Verify the Slack bot is connected (digest requires Slack)
+
+### "croniter" import error
+
+**Symptom**: `ModuleNotFoundError: No module named 'croniter'` when starting daemon.
+
+**Fix**: Install the dependency:
+```bash
+pip install croniter
+```
+
+Or install from requirements:
+```bash
+pip install -r requirements.txt
+```
+
+### Daemon won't shut down cleanly
+
+**Symptom**: Daemon hangs on Ctrl+C or SIGTERM.
+
+**Possible causes**:
+- A scheduled task is mid-execution (the daemon waits for it to complete)
+- The Slack bot has an active connection that's slow to close
+
+**Fix**: Send SIGTERM and wait up to 10 seconds. If it doesn't stop:
+```bash
+# Force kill (last resort — may leave stale proposal state)
+kill -9 $(pgrep -f "overlord daemon")
+```
+
+### Proposals database locked
+
+**Symptom**: `sqlite3.OperationalError: database is locked`
+
+**Possible causes**:
+- Multiple daemon instances running simultaneously
+- A crashed daemon left a write lock
+
+**Fix**:
+1. Ensure only one daemon instance is running:
+   ```bash
+   pgrep -af "overlord daemon"
+   ```
+2. If the database is locked after a crash, the lock clears automatically after a few seconds
+3. As a last resort, copy and replace:
+   ```bash
+   cp ~/.atom/overlord/proposals.db ~/.atom/overlord/proposals.db.bak
+   sqlite3 ~/.atom/overlord/proposals.db.bak ".dump" | sqlite3 ~/.atom/overlord/proposals_new.db
+   mv ~/.atom/overlord/proposals_new.db ~/.atom/overlord/proposals.db
+   ```
+
+### Async test failures in full suite
+
+**Symptom**: `test_run_and_shutdown` or `test_daemon_starts_and_stops` fail when running the full test suite, but pass in isolation.
+
+**Explanation**: This is a known pytest-asyncio issue with `add_signal_handler`. When multiple async test files run in the same process, signal handler registration can conflict. These tests pass reliably when run alone:
+
+```bash
+# These pass
+python3 -m pytest tests/test_overlord_daemon.py -v
+python3 -m pytest tests/test_overlord_phase3_e2e.py -v
+
+# May fail in full suite due to signal handler conflicts
+python3 -m pytest tests/ -v
+```
+
+This does not indicate a bug in the daemon code.
+
 ## Pre-commit Hook Issues
 
 ### ruff fails on commit
