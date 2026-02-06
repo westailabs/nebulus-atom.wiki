@@ -273,6 +273,134 @@ notifications:
 
 ---
 
+## Slack Commands (Phase 3)
+
+When the daemon is running, the Overlord listens for `@atom` mentions in the configured Slack channel. Messages are routed through the `SlackCommandRouter` to the Phase 2 stack.
+
+### `status [project]`
+
+Show ecosystem health or a single project's status.
+
+```
+@atom status           # All projects
+@atom status core      # Single project
+```
+
+**Output:** Git branch, clean/dirty status, ahead/behind counts, test health, issues.
+
+---
+
+### `scan [project]`
+
+Deep scan with proactive detection (stale branches, ahead-of-main, failing tests).
+
+```
+@atom scan             # All projects
+@atom scan prime       # Single project
+```
+
+**Output:** Detailed scan results plus any detections found, filtered by autonomy level.
+
+---
+
+### `merge <project> <source> to <target>`
+
+Dispatch a merge operation. Creates a proposal if approval is required under the current autonomy level.
+
+```
+@atom merge core develop to main
+```
+
+**Flow:**
+1. TaskParser builds a `DispatchPlan` with scope analysis
+2. If autonomy requires approval → creates a proposal, posts to Slack
+3. Reply "approve" or "deny" in the thread to control execution
+4. If approved → executes via DispatchEngine, reports result
+
+---
+
+### `release <project> <version>`
+
+Coordinated release workflow via `ReleaseCoordinator`.
+
+```
+@atom release core v0.3.0
+```
+
+**Flow:** Validates release spec → creates proposal → on approval, executes release steps (merge, tag, push) in dependency order.
+
+---
+
+### `autonomy [level]`
+
+Show or change the global autonomy level.
+
+```
+@atom autonomy             # Show current level and summary
+@atom autonomy proactive   # Change to proactive
+```
+
+**Levels:** `cautious` (requires approval for all actions), `proactive` (auto-executes low-risk), `scheduled` (auto-executes on schedule).
+
+---
+
+### `memory <query>`
+
+Search cross-project observations.
+
+```
+@atom memory docker build issues
+```
+
+**Output:** Matching observations with timestamps, projects, categories, and confidence levels.
+
+---
+
+### `approve <proposal-id>` / `deny <proposal-id>`
+
+Approve or deny a pending proposal directly by ID (alternative to thread replies).
+
+```
+@atom approve abc123
+@atom deny abc123
+```
+
+---
+
+### `help`
+
+List all available commands with descriptions.
+
+```
+@atom help
+```
+
+---
+
+### Proposal Thread Replies
+
+When a proposal is posted to Slack, you can reply directly in the thread:
+
+```
+approve    # Approve and execute the proposal
+deny       # Deny the proposal
+```
+
+Proposals auto-expire after 30 minutes if no action is taken.
+
+**Proposal message format:**
+```
+Proposal: Merge Core develop to main
+
+Scope: core | affects remote | estimated: low
+Autonomy: cautious (requires approval)
+
+Reply "approve" or "deny" in this thread.
+Auto-expires in 30 minutes.
+```
+
+---
+
 ## Examples
 
 **Check health of all projects:**
@@ -302,6 +430,19 @@ nebulus-atom overlord memory remember \
 **Search for Docker-related observations:**
 ```bash
 nebulus-atom overlord memory search "docker"
+```
+
+**Start the daemon and use Slack commands:**
+```bash
+# Terminal
+nebulus-atom overlord daemon start
+
+# In Slack (#nebulus-ops)
+@atom status
+@atom scan core
+@atom merge core develop to main
+# → Proposal posted, reply "approve" in thread
+@atom autonomy proactive
 ```
 
 ---
