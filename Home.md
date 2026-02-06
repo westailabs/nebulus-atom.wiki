@@ -32,6 +32,11 @@ Nebulus Swarm extends Nebulus Atom into a multi-agent system:
   - Dependency graph with blast radius analysis
   - Cross-project memory for persistent observations
   - Autonomy engine with confidence scoring
+  - Slack command router with multi-project commands
+  - Proposal manager with approval workflows via Slack threads
+  - Background daemon with croniter-based scheduled sweeps
+  - Proactive detectors (stale branches, ahead-of-main, failing tests)
+  - Notification system with urgent alerts and daily digest
   - Slack/cron orchestration for minion dispatch
 - **Minions** are containerized agents that clone repos, work on issues, and create PRs
 - **Model Router** routes simple tasks to lightweight models and complex tasks to heavyweight models
@@ -40,10 +45,10 @@ Nebulus Swarm extends Nebulus Atom into a multi-agent system:
 
 ## Project Status
 
-- **Version:** 2.1.0
+- **Version:** 2.3.0
 - **Python:** 3.12+
 - **License:** See repository
-- **936 tests passing**
+- **1219 tests passing** (393 Overlord tests)
 
 ## Architecture Overview
 
@@ -58,16 +63,21 @@ nebulus-atom/
 │
 ├── nebulus_swarm/          # Multi-agent swarm system
 │   ├── overlord/           # Meta-orchestrator
-│   │   ├── registry.py     # Project config & dependency tracking
-│   │   ├── scanner.py      # Git state & health across repos
-│   │   ├── graph.py        # Dependency graph & blast radius
-│   │   ├── memory.py       # Cross-project observation store
-│   │   ├── autonomy.py     # Confidence scoring & auto-dispatch
-│   │   ├── action_scope.py # Scope evaluation for changes
-│   │   └── main.py         # Slack/Docker/State control plane
+│   │   ├── registry.py         # Project config & dependency tracking
+│   │   ├── scanner.py          # Git state & health across repos
+│   │   ├── graph.py            # Dependency graph & blast radius
+│   │   ├── memory.py           # Cross-project observation store
+│   │   ├── autonomy.py         # Confidence scoring & auto-dispatch
+│   │   ├── action_scope.py     # Scope evaluation for changes
+│   │   ├── slack_commands.py   # Multi-project Slack commands
+│   │   ├── proposal_manager.py # Approval workflow lifecycle
+│   │   ├── overlord_daemon.py  # Background daemon & scheduler
+│   │   ├── detectors.py        # Proactive issue detection
+│   │   ├── notifications.py    # Alerts & daily digest
+│   │   └── main.py             # Slack/Docker/State control plane
 │   ├── minion/             # Worker agents (GitHub, LLM, Tools)
 │   ├── dashboard/          # Streamlit monitoring UI
 │   └── reviewer/           # Automated PR review
 │
-└── tests/                  # 936 tests (pytest)
+└── tests/                  # 1219 tests (pytest)
 ```

@@ -234,6 +234,45 @@ nebulus-atom overlord memory prune --days 90 --min-confidence medium
 
 ---
 
+## Daemon
+
+### `overlord daemon`
+
+Start the background daemon with scheduled sweeps and Slack integration.
+
+```bash
+# Start the daemon
+nebulus-atom overlord daemon start
+```
+
+**What it does:**
+- Connects to Slack via Socket Mode (if tokens set)
+- Runs scheduled tasks via croniter (scan, test-all, clean-stale-branches)
+- Routes detections through the ProposalManager for approval
+- Sends daily digest notifications
+
+**Environment variables:**
+- `SLACK_BOT_TOKEN` - Slack bot token
+- `SLACK_APP_TOKEN` - Slack app token (Socket Mode)
+- `SLACK_CHANNEL_ID` - Channel for Overlord messages
+
+**Schedule configuration** (in `overlord.yml`):
+```yaml
+schedule:
+  scan: "0 * * * *"           # Hourly health check
+  test-all: "0 2 * * *"       # Nightly test sweep
+  clean-stale-branches:
+    cron: "0 3 * * 0"         # Weekly branch cleanup
+    enabled: true
+
+notifications:
+  urgent_enabled: true
+  digest_enabled: true
+  digest_cron: "0 8 * * *"    # 8 AM UTC daily
+```
+
+---
+
 ## Examples
 
 **Check health of all projects:**

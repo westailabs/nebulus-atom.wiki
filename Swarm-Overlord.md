@@ -4,10 +4,11 @@ The Overlord is the **cross-project meta-orchestrator** of Nebulus Swarm. Beyond
 
 ## Architecture
 
-The Overlord operates in two modes:
+The Overlord operates in three modes:
 
 1. **Meta-Orchestrator** (Phases 1-2): Project discovery, dependency tracking, scope analysis, and autonomy
-2. **Control Plane** (Original): Slack/Docker minion dispatch and coordination
+2. **Slack + Background Mode** (Phase 3): Slack command router, approval workflows, background daemon, proactive detection, notifications
+3. **Control Plane** (Original): Slack/Docker minion dispatch and coordination
 
 ## Phase 1-2: Meta-Orchestration
 
@@ -60,6 +61,55 @@ Confidence-based auto-dispatch logic:
 - Recommends human review vs. auto-dispatch
 - Suggests reviewer assignments based on affected projects
 - Tracks dispatch outcomes for learning
+
+## Phase 3: Slack + Background Mode
+
+### Slack Command Router
+Multi-project Slack command routing (`slack_commands.py`):
+
+- `status [project]` — Ecosystem or project health via scanner
+- `scan [project]` — Detailed scan with issue detection
+- `merge <project> <source> to <target>` — Dispatch via TaskParser with approval
+- `release <project> <version>` — Coordinated release workflow
+- `autonomy [level]` — Show/change autonomy level
+- `memory <query>` — Search cross-project memory
+- `help` — List available commands
+
+### Proposal Manager
+Approval lifecycle with Slack thread binding (`proposal_manager.py`):
+
+- **States**: `pending` → `approved` → `executing` → `completed`/`failed` (or `denied`/`expired`)
+- Posts proposals to Slack with scope summary
+- Reply "approve" or "deny" in thread to control execution
+- Auto-expires pending proposals after configurable TTL
+- SQLite-backed persistent proposal store
+
+### Background Daemon
+Persistent daemon process with scheduled sweeps (`overlord_daemon.py`):
+
+- **croniter-based scheduler** for configurable task execution
+- **Scheduled tasks**: `scan` (hourly), `test-all` (nightly), `clean-stale-branches` (weekly)
+- Graceful shutdown via SIGINT/SIGTERM
+- Automatic Slack bot connection when tokens are available
+- CLI: `nebulus-atom overlord daemon start`
+
+### Proactive Detectors
+Issue detection patterns (`detectors.py`):
+
+- **StaleBranchDetector** — Branches with no activity for N days
+- **AheadOfMainDetector** — Develop branches with unmerged commits
+- **FailingTestDetector** — Projects with test failures or missing tests
+- Detection engine with autonomy-level filtering
+- Integrated into scheduled scans and on-demand `@atom scan`
+
+### Notification System
+Alert routing and daily digest (`notifications.py`):
+
+- **Urgent notifications** — Immediate Slack posts for critical events
+- **Buffered accumulation** — Category-based buffering for daily digest
+- **Daily digest** — Formatted summary with health checks, detections, proposals, executions
+- Configurable via `NotificationConfig` in `overlord.yml`
+- Category tracking: detections, proposals, executions, health checks, test sweeps
 
 ## Phase 0: Control Plane Components
 
