@@ -160,6 +160,149 @@ The Overlord handles SIGTERM gracefully:
 docker compose -f docker-compose.swarm.yml down
 ```
 
+## Overlord Daemon Deployment (Phase 3)
+
+The Overlord daemon runs as a persistent background process with scheduled sweeps, Slack command routing, and proactive detection. It runs natively (not in Docker) and manages the cross-project ecosystem.
+
+### Prerequisites
+
+1. **overlord.yml** configured at `~/.atom/overlord.yml` (see [[Configuration]])
+2. **Slack tokens** set in environment (optional — daemon runs headless without them)
+3. **croniter** installed (`pip install croniter`)
+
+### Starting the Daemon
+
+```bash
+# Via CLI
+nebulus-atom overlord daemon start
+
+# With Slack integration
+export SLACK_BOT_TOKEN=xoxb-your-bot-token
+export SLACK_APP_TOKEN=xapp-your-app-token
+export SLACK_CHANNEL_ID=C0123456789
+nebulus-atom overlord daemon start
+
+# Headless mode (scheduler only, no Slack)
+nebulus-atom overlord daemon start
+```
+
+### Running as a Background Service
+
+#### systemd (Linux)
+
+```ini
+# /etc/systemd/system/overlord-daemon.service
+[Unit]
+Description=Nebulus Overlord Daemon
+After=network.target
+
+[Service]
+Type=simple
+User=jlwestsr
+WorkingDirectory=/home/jlwestsr/projects/west_ai_labs/nebulus-atom
+EnvironmentFile=/home/jlwestsr/.atom/overlord.env
+ExecStart=/home/jlwestsr/projects/west_ai_labs/nebulus-atom/venv/bin/python -m nebulus_atom.main overlord daemon start
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable overlord-daemon
+sudo systemctl start overlord-daemon
+sudo journalctl -u overlord-daemon -f
+```
+
+#### PM2 (macOS/Linux)
+
+```bash
+pm2 start "nebulus-atom overlord daemon start" --name overlord-daemon
+pm2 save
+pm2 startup
+```
+
+### Daemon Architecture
+
+```
+OverlordDaemon
+├── SlackBot (Socket Mode)        # Listens for @atom mentions
+│   ├── SlackCommandRouter        # Routes to Phase 2 modules
+│   └── ProposalManager           # Thread-based approval workflow
+├── Scheduler Loop (croniter)     # Fires tasks on cron schedule
+│   ├── scan (hourly)             # Health check + detection
+│   ├── test-all (nightly)        # Test sweep
+│   └── clean-stale-branches      # Weekly branch cleanup
+├── Cleanup Loop (5 min)          # Expires stale proposals
+├── DetectionEngine               # Stale, ahead-of-main, failing
+├── NotificationManager           # Urgent + buffered digest
+└── Signal Handler                # SIGINT/SIGTERM → graceful stop
+```
+
+### Graceful Shutdown
+
+The daemon handles SIGINT and SIGTERM for clean shutdown:
+
+1. Sets the shutdown event
+2. Cancels scheduler, Slack bot, and cleanup tasks
+3. Waits for in-progress tasks to complete
+4. Stops the Slack bot connection
+5. Logs shutdown complete
+
+```bash
+# If running in foreground
+Ctrl+C
+
+# If running as a service
+sudo systemctl stop overlord-daemon
+# or
+pm2 stop overlord-daemon
+```
+
+### Persistent State
+
+| Data | Location | Description |
+|------|----------|-------------|
+| Proposals DB | `~/.atom/overlord/proposals.db` | Pending/completed proposals |
+| Memory DB | `~/.atom/overlord/memory.db` | Cross-project observations |
+| State DB | `/var/lib/overlord/state.db` | Minion state (Phase 0) |
+
+Back up proposal and memory databases regularly:
+
+```bash
+cp ~/.atom/overlord/proposals.db ~/backup/
+cp ~/.atom/overlord/memory.db ~/backup/
+```
+
+### Monitoring the Daemon
+
+```bash
+# Check logs (systemd)
+sudo journalctl -u overlord-daemon -f
+
+# Check logs (PM2)
+pm2 logs overlord-daemon
+
+# Slack: ask the daemon directly
+@atom status
+```
+
+The daemon logs all scheduled task executions, detection results, proposal state changes, and notification sends at INFO level.
+
+### Headless vs. Slack Mode
+
+| Feature | Headless | With Slack |
+|---------|----------|------------|
+| Scheduled scans | Yes | Yes |
+| Proactive detection | Yes (logged) | Yes (posted to Slack) |
+| Slack commands | No | Yes |
+| Proposal workflow | No | Yes (thread-based) |
+| Urgent notifications | No | Yes |
+| Daily digest | No | Yes |
+| Proposal cleanup | Yes | Yes |
+
 ## Local Development
 
 For development without Docker:
