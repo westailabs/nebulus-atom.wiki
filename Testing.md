@@ -1,6 +1,6 @@
 # Testing
 
-Nebulus Atom uses **pytest** with **pytest-asyncio** for testing. The test suite contains 376 tests covering core functionality, swarm orchestration, and integrations.
+Nebulus Atom uses **pytest** with **pytest-asyncio** for testing. The test suite contains **1219 tests** covering core functionality, swarm orchestration, Overlord meta-orchestration, and integrations.
 
 ## Running Tests
 
@@ -60,6 +60,29 @@ python3 -m pytest tests/ -v -s
 | `test_minion_question.py` | Clarifying questions flow (26 tests) |
 | `test_swarm_dashboard.py` | Dashboard data client, state queries (22 tests) |
 | `test_model_router.py` | Complexity analysis, model selection (32 tests) |
+
+### Overlord Tests (393 tests)
+
+| File | Tests | Coverage |
+|------|-------|----------|
+| `test_overlord_registry.py` | 28 | Config loading, YAML parsing, dependency order, validation |
+| `test_overlord_scanner.py` | 18 | Git state scanning, test health, branch analysis |
+| `test_overlord_graph.py` | 22 | DAG traversal, upstream/downstream, subgraph, ASCII render |
+| `test_overlord_action_scope.py` | 20 | Blast radius, scope evaluation, autonomy scoring |
+| `test_overlord_memory.py` | 22 | SQLite store, remember/search/forget/prune |
+| `test_overlord_autonomy.py` | 24 | Autonomy engine, confidence scoring, pre-approved actions |
+| `test_overlord_dispatch.py` | 25 | Multi-repo dispatch, plan execution, rollback |
+| `test_overlord_model_router.py` | 18 | Complexity analysis, tier selection |
+| `test_overlord_release.py` | 20 | Release coordination, dependency-order execution |
+| `test_overlord_task_parser.py` | 15 | Natural language → DispatchPlan conversion |
+| `test_overlord_e2e.py` | 8 | Phase 2 end-to-end integration |
+| `test_overlord_slack_commands.py` | 31 | Slack command parsing, handlers, async wrapping, formatting |
+| `test_overlord_proposal_manager.py` | 23 | Proposal lifecycle, SQLite store, thread mapping, expiry |
+| `test_overlord_daemon.py` | 25 | Daemon lifecycle, scheduler, task execution, graceful shutdown |
+| `test_overlord_detectors.py` | 24 | Stale branch, ahead-of-main, failing test detection |
+| `test_overlord_notifications.py` | 19 | Urgent alerts, buffered accumulation, daily digest |
+| `test_overlord_phase3_e2e.py` | 10 | Full Phase 3 lifecycle: daemon → detect → propose → approve → notify |
+| `test_overlord_cli.py` | 21 | CLI command registration and output |
 
 ### Agent Harness Tests
 
