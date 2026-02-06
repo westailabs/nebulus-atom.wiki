@@ -6,9 +6,11 @@ The Overlord is the **cross-project meta-orchestrator** of Nebulus Swarm. Beyond
 
 The Overlord operates in three modes:
 
-1. **Meta-Orchestrator** (Phases 1-2): Project discovery, dependency tracking, scope analysis, and autonomy
-2. **Slack + Background Mode** (Phase 3): Slack command router, approval workflows, background daemon, proactive detection, notifications
+1. **Meta-Orchestrator** (Phases 1-2, 261 tests): Project discovery, dependency tracking, scope analysis, and autonomy
+2. **Slack + Background Mode** (Phase 3, 132 tests): Slack command router, approval workflows, background daemon, proactive detection, notifications
 3. **Control Plane** (Original): Slack/Docker minion dispatch and coordination
+
+**393 total Overlord tests** across all phases (v2.3.0).
 
 ## Phase 1-2: Meta-Orchestration
 
@@ -64,7 +66,7 @@ Confidence-based auto-dispatch logic:
 
 ## Phase 3: Slack + Background Mode
 
-### Slack Command Router
+### Slack Command Router (31 tests)
 Multi-project Slack command routing (`slack_commands.py`):
 
 - `status [project]` — Ecosystem or project health via scanner
@@ -75,7 +77,7 @@ Multi-project Slack command routing (`slack_commands.py`):
 - `memory <query>` — Search cross-project memory
 - `help` — List available commands
 
-### Proposal Manager
+### Proposal Manager (23 tests)
 Approval lifecycle with Slack thread binding (`proposal_manager.py`):
 
 - **States**: `pending` → `approved` → `executing` → `completed`/`failed` (or `denied`/`expired`)
@@ -84,7 +86,7 @@ Approval lifecycle with Slack thread binding (`proposal_manager.py`):
 - Auto-expires pending proposals after configurable TTL
 - SQLite-backed persistent proposal store
 
-### Background Daemon
+### Background Daemon (25 tests)
 Persistent daemon process with scheduled sweeps (`overlord_daemon.py`):
 
 - **croniter-based scheduler** for configurable task execution
@@ -93,7 +95,7 @@ Persistent daemon process with scheduled sweeps (`overlord_daemon.py`):
 - Automatic Slack bot connection when tokens are available
 - CLI: `nebulus-atom overlord daemon start`
 
-### Proactive Detectors
+### Proactive Detectors (24 tests)
 Issue detection patterns (`detectors.py`):
 
 - **StaleBranchDetector** — Branches with no activity for N days
@@ -102,7 +104,7 @@ Issue detection patterns (`detectors.py`):
 - Detection engine with autonomy-level filtering
 - Integrated into scheduled scans and on-demand `@atom scan`
 
-### Notification System
+### Notification System (19 tests + 10 E2E)
 Alert routing and daily digest (`notifications.py`):
 
 - **Urgent notifications** — Immediate Slack posts for critical events
