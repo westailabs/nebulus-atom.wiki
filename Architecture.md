@@ -140,8 +140,103 @@ User → CLI → AgentController → TurnProcessor → OpenAI Service → LLM Se
                               File System / Shell
 ```
 
+## Swarm Architecture
+
+### Overlord Stack (Phases 1-3)
+
+The Overlord meta-orchestrator is built in layers, each phase adding capabilities:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Phase 3: Slack + Background                   │
+│                                                                  │
+│  ┌──────────────┐ ┌──────────────┐ ┌─────────────────────────┐ │
+│  │ SlackCommand │ │  Proposal    │ │   OverlordDaemon        │ │
+│  │ Router       │ │  Manager     │ │                         │ │
+│  │              │ │              │ │ - Scheduler (croniter)  │ │
+│  │ 9 commands   │ │ - Propose    │ │ - Signal handling       │ │
+│  │ regex parse  │ │ - Approve    │ │ - Slack bot lifecycle   │ │
+│  │ async bridge │ │ - Deny       │ │ - Cleanup loop          │ │
+│  └──────┬───────┘ │ - Execute    │ └────────────┬────────────┘ │
+│         │         │ - Expire     │              │              │
+│         │         └──────┬───────┘              │              │
+│  ┌──────┴───────┐ ┌──────┴───────┐ ┌───────────┴─────────┐   │
+│  │ Detection    │ │ Notification │ │  Scheduled Tasks     │   │
+│  │ Engine       │ │ Manager      │ │                      │   │
+│  │              │ │              │ │  - scan (hourly)     │   │
+│  │ - Stale      │ │ - Urgent     │ │  - test-all (nightly)│   │
+│  │ - Ahead      │ │ - Buffered   │ │  - clean-branches    │   │
+│  │ - Failing    │ │ - Digest     │ │    (weekly)          │   │
+│  └──────────────┘ └──────────────┘ └──────────────────────┘   │
+├─────────────────────────────────────────────────────────────────┤
+│                    Phase 2: Dispatch + Autonomy                  │
+│                                                                  │
+│  ┌──────────────┐ ┌──────────────┐ ┌─────────────────────────┐ │
+│  │ Autonomy     │ │ Dispatch     │ │  Model Router           │ │
+│  │ Engine       │ │ Engine       │ │  (complexity → tier)    │ │
+│  ├──────────────┤ ├──────────────┤ ├─────────────────────────┤ │
+│  │ Task Parser  │ │ Release      │ │  E2E Integration        │ │
+│  │ (NL → Plan)  │ │ Coordinator  │ │                         │ │
+│  └──────────────┘ └──────────────┘ └─────────────────────────┘ │
+├─────────────────────────────────────────────────────────────────┤
+│                    Phase 1: Foundation                            │
+│                                                                  │
+│  ┌──────────────┐ ┌──────────────┐ ┌─────────────────────────┐ │
+│  │ Registry     │ │ Scanner      │ │  Dependency Graph       │ │
+│  │ (YAML config)│ │ (git/tests)  │ │  (DAG / Kahn's)        │ │
+│  ├──────────────┤ ├──────────────┤ ├─────────────────────────┤ │
+│  │ Action Scope │ │ Memory       │ │  CLI Commands           │ │
+│  │ (blast radius│ │ (SQLite)     │ │  (8 subcommands)       │ │
+│  └──────────────┘ └──────────────┘ └─────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Phase 3 Data Flow
+
+```
+Slack @atom mention
+    ↓
+SlackBot (Socket Mode)
+    ↓
+SlackCommandRouter.handle()
+    ├── status/scan/memory → asyncio.to_thread() → Phase 2 modules → response
+    ├── merge/release → TaskParser → DispatchPlan → ProposalManager.propose()
+    │                                                      ↓
+    │                                                Slack thread post
+    │                                                      ↓
+    │                                              Thread reply (approve/deny)
+    │                                                      ↓
+    │                                              ProposalManager.handle_reply()
+    │                                                      ↓
+    │                                              DispatchEngine.execute()
+    │                                                      ↓
+    │                                              NotificationManager.accumulate()
+    └── help → static response
+
+OverlordDaemon (background)
+    ├── _scheduler_loop() → croniter → _execute_scheduled_task()
+    │       ├── scan → scan_ecosystem() → DetectionEngine.run_all()
+    │       ├── test-all → scan_ecosystem() → report missing tests
+    │       └── clean-stale-branches → scan_ecosystem() → report stale
+    ├── _cleanup_loop() → ProposalManager.cleanup_expired()
+    └── NotificationManager.send_digest() → daily summary
+```
+
+### Async/Sync Bridge
+
+Phase 2 modules are synchronous. Phase 3 Slack handlers are async. The bridge pattern:
+
+```python
+# In SlackCommandRouter
+result = await asyncio.to_thread(scan_ecosystem, self.config)
+```
+
+All Phase 2 calls (`scan_ecosystem`, `TaskParser.parse`, `ReleaseCoordinator.execute`, etc.) are wrapped in `asyncio.to_thread()` to avoid blocking the event loop.
+
 ## Related Pages
 
 - [[CLI Reference]] - Command documentation
 - [[Features]] - Feature details
 - [[Nebulus Swarm]] - Multi-agent architecture
+- [[Swarm Overlord]] - Overlord components and phases
+- [[Overlord CLI]] - CLI and Slack command reference
