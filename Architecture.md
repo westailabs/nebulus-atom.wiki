@@ -186,7 +186,7 @@ The Overlord meta-orchestrator is built in layers, each phase adding capabilitie
 │  │ (YAML config)│ │ (git/tests)  │ │  (DAG / Kahn's)        │ │
 │  ├──────────────┤ ├──────────────┤ ├─────────────────────────┤ │
 │  │ Action Scope │ │ Memory       │ │  CLI Commands           │ │
-│  │ (blast radius│ │ (SQLite)     │ │  (8 subcommands)       │ │
+│  │ (blast radius│ │ (core shim)     │ │  (8 subcommands)       │ │
 │  └──────────────┘ └──────────────┘ └─────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
 ```

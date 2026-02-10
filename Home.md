@@ -66,7 +66,7 @@ nebulus-atom/
 │   │   ├── registry.py         # Project config & dependency tracking
 │   │   ├── scanner.py          # Git state & health across repos
 │   │   ├── graph.py            # Dependency graph & blast radius
-│   │   ├── memory.py           # Cross-project observation store
+│   │   ├── memory.py           # Cross-project observation store (shim → nebulus-core)
 │   │   ├── autonomy.py         # Confidence scoring & auto-dispatch
 │   │   ├── action_scope.py     # Scope evaluation for changes
 │   │   ├── slack_commands.py   # Multi-project Slack commands

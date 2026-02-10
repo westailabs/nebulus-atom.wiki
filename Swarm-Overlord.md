@@ -56,6 +56,8 @@ Cross-project observation store (SQLite):
 - Prune stale observations
 - Export/import for sharing
 
+> **Shared via nebulus-core**: The canonical `OverlordMemory` implementation now lives in `nebulus_core.memory.overlord` (pure stdlib, no extra dependencies). Atom's `nebulus_swarm/overlord/memory.py` is an import shim that tries `nebulus_core` first and falls back to a local copy for standalone installs. All consumer code continues importing from `nebulus_swarm.overlord.memory` unchanged.
+
 ### Autonomy Engine
 Confidence-based auto-dispatch logic:
 
