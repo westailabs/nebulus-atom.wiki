@@ -45,7 +45,7 @@ Nebulus Swarm extends Nebulus Atom into a multi-agent system:
 
 ## Project Status
 
-- **Version:** 2.5.0
+- **Version:** 2.6.0
 - **Python:** 3.12+
 - **License:** See repository
 - **1356 tests passing** (574 Overlord tests)
