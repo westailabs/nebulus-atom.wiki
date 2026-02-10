@@ -258,10 +258,18 @@ nebulus-atom overlord daemon restart
 
 | Action | Description |
 |--------|-------------|
-| `start` | Launch the daemon. Refuses if already running. |
+| `start` | Launch the daemon. Auto-loads `.env`, configures logging, refuses if already running. |
 | `status` | Show running/stopped state and PID. Detects stale PID files. |
 | `stop` | Send SIGTERM to running daemon, wait for clean exit. |
 | `restart` | Stop (if running) then start. |
+
+**What `start` does on launch:**
+1. Auto-loads `.env` from the current working directory
+2. Prints environment variable detection status (SLACK_BOT_TOKEN, etc.)
+3. Configures structured logging to `~/.atom/overlord/daemon.log`
+4. Loads the Overlord registry from `overlord.yml`
+5. Displays scheduled tasks (or "No scheduled tasks configured — scheduler will idle")
+6. Starts the daemon (Slack bot + scheduler loop)
 
 **What the daemon does:**
 - Connects to Slack via Socket Mode (if tokens set)
@@ -273,6 +281,7 @@ nebulus-atom overlord daemon restart
 - `SLACK_BOT_TOKEN` - Slack bot token
 - `SLACK_APP_TOKEN` - Slack app token (Socket Mode)
 - `SLACK_CHANNEL_ID` - Channel for Overlord messages
+- `LOG_LEVEL` - Logging level (default: `INFO`)
 
 **Schedule configuration** (in `overlord.yml`):
 ```yaml

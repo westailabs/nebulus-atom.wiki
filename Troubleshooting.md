@@ -186,6 +186,27 @@ nebulus-atom overlord daemon start
 
 **Common fix**: If the daemon says "Slack tokens not set — running without Slack integration", your environment variables aren't reaching the process. Check your `.env` file or service configuration.
 
+### Daemon starts without Slack despite `.env` being present
+
+**Symptom**: You have a `.env` file with `SLACK_BOT_TOKEN` etc., but the daemon logs show "Slack tokens not set — running without Slack integration".
+
+**Root cause** (fixed in v2.4.0): Prior to v2.4.0, the daemon CLI command did not auto-load `.env` — you had to `source .env` manually before starting. The daemon now auto-loads `.env` from the current working directory on startup.
+
+**Diagnosis**: When the daemon starts, it prints an environment variable detection banner:
+
+```
+Loaded .env from /path/to/project/.env
+SLACK_BOT_TOKEN: yes | SLACK_APP_TOKEN: yes | SLACK_CHANNEL_ID: yes
+Logging to ~/.atom/overlord/daemon.log (level=INFO)
+```
+
+If any token shows `no`, check:
+1. Your `.env` file is in the current working directory
+2. The variable names are spelled correctly (case-sensitive)
+3. Values don't have extra quotes or whitespace
+
+**Log file**: Check `~/.atom/overlord/daemon.log` for the startup banner which also reports token detection status.
+
 ### Proposals not receiving thread replies
 
 **Symptom**: Replying "approve" in a proposal thread does nothing.

@@ -172,19 +172,24 @@ The Overlord daemon runs as a persistent background process with scheduled sweep
 
 ### Starting the Daemon
 
+The daemon now auto-loads `.env` from the current working directory on startup. You no longer need to `source .env` manually.
+
 ```bash
-# Via CLI
+# Via CLI (auto-loads .env from cwd)
+cd /path/to/nebulus-atom
 nebulus-atom overlord daemon start
 
-# With Slack integration
-export SLACK_BOT_TOKEN=xoxb-your-bot-token
-export SLACK_APP_TOKEN=xapp-your-app-token
-export SLACK_CHANNEL_ID=C0123456789
-nebulus-atom overlord daemon start
+# Output shows:
+#   Loaded .env from /path/to/nebulus-atom/.env
+#   SLACK_BOT_TOKEN: yes | SLACK_APP_TOKEN: yes | SLACK_CHANNEL_ID: yes
+#   Logging to ~/.atom/overlord/daemon.log (level=INFO)
+#   Starting Overlord daemon...
 
-# Headless mode (scheduler only, no Slack)
+# Headless mode (scheduler only, no Slack — just don't set Slack vars)
 nebulus-atom overlord daemon start
 ```
+
+Logs are written to `~/.atom/overlord/daemon.log` in structured JSON format. The log level defaults to `INFO` and can be overridden via the `LOG_LEVEL` environment variable.
 
 ### Running as a Background Service
 
@@ -280,6 +285,7 @@ The daemon handles SIGINT and SIGTERM for clean shutdown:
 | Data | Location | Description |
 |------|----------|-------------|
 | PID file | `~/.atom/overlord/daemon.pid` | Running daemon process ID |
+| Daemon log | `~/.atom/overlord/daemon.log` | Structured JSON daemon logs |
 | Proposals DB | `~/.atom/overlord/proposals.db` | Pending/completed proposals |
 | Memory DB | `~/.atom/overlord/memory.db` | Cross-project observations |
 | State DB | `/var/lib/overlord/state.db` | Minion state (Phase 0) |
