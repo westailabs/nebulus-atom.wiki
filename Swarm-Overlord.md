@@ -6,8 +6,8 @@ The Overlord is the **cross-project meta-orchestrator** of Nebulus Swarm. Beyond
 
 The Overlord operates in three modes:
 
-1. **Meta-Orchestrator** (Phases 1-2, 306 tests): Project discovery, dependency tracking, scope analysis, and autonomy
-2. **Slack + Background Mode** (Phase 3, 233 tests): Slack command router, approval workflows, background daemon, proactive detection, notifications
+1. **Meta-Orchestrator** (Phases 1-2, 279 tests): Project discovery, dependency tracking, scope analysis, and autonomy
+2. **Slack + Background Mode** (Phase 3, 285 tests): Slack command router, approval workflows, background daemon, proactive detection, notifications
 3. **Control Plane** (Original): Slack/Docker minion dispatch and coordination
 
 **590 total Overlord tests** across all phases (v2.6.0).
