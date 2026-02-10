@@ -236,6 +236,7 @@ OverlordDaemon
 ├── SlackBot (Socket Mode)        # Listens for @atom mentions
 │   ├── SlackCommandRouter        # Routes to Phase 2 modules
 │   └── ProposalManager           # Thread-based approval workflow
+├── Startup Reconciliation        # Catches missed approve/deny replies
 ├── Scheduler Loop (croniter)     # Fires tasks on cron schedule
 │   ├── scan (hourly)             # Health check + detection
 │   ├── test-all (nightly)        # Test sweep
@@ -245,6 +246,21 @@ OverlordDaemon
 ├── NotificationManager           # Urgent + buffered digest
 └── Signal Handler                # SIGINT/SIGTERM → graceful stop
 ```
+
+### Proposal Reconciliation on Startup
+
+When the daemon starts with Slack integration, it performs a **reconciliation sweep** before entering the main loop. This catches approve/deny replies that were posted while the daemon was offline (Socket Mode does not buffer historical events).
+
+**How it works:**
+1. After Socket Mode connects, the daemon queries all pending proposals with Slack threads
+2. For each proposal, it reads the thread history via the Slack API
+3. It scans replies (latest first) for approval keywords (`approve`, `approved`, `yes`, `lgtm`) or denial keywords (`deny`, `denied`, `no`, `reject`)
+4. Matching proposals are transitioned to APPROVED or DENIED
+5. A notification is posted in the thread explaining the reconciliation
+
+**Important limitation:** DispatchPlans are cached in-memory and lost on restart. Reconciled approvals cannot auto-execute — the user is prompted to re-dispatch if the plan is still needed. Full plan persistence is a future enhancement.
+
+**Rate limiting:** Proposals are processed in batches of 5 with a 1-second backoff between batches to avoid Slack API rate limits.
 
 ### Stopping the Daemon
 

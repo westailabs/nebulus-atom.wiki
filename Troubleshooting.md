@@ -207,6 +207,29 @@ If any token shows `no`, check:
 
 **Log file**: Check `~/.atom/overlord/daemon.log` for the startup banner which also reports token detection status.
 
+### Proposals missed while daemon was offline
+
+**Symptom**: You replied "approve" or "deny" in a proposal thread while the daemon was stopped, and the proposal stayed PENDING.
+
+**Explanation**: Slack Socket Mode does not buffer historical events. If the daemon is offline when you reply, that event is lost. Starting with v2.5.0, the daemon performs **startup reconciliation** — on launch, it reads pending proposal threads from the Slack API and applies any approve/deny replies it missed.
+
+**Behavior after reconciliation**:
+- **Approved proposals**: State transitions to APPROVED, but the DispatchPlan is lost (it was in-memory). A Slack thread notification tells you to re-dispatch if needed.
+- **Denied proposals**: State transitions to DENIED with a reconciliation note.
+- **No matching replies**: Proposal stays PENDING until it expires or you reply again.
+
+**What to look for in logs**:
+```
+Reconciliation applied 1 approvals, 0 denials (scanned=3, skipped=2)
+```
+
+If reconciliation isn't working:
+1. Verify the Slack app has `channels:history` scope (needed to read thread replies)
+2. Check that proposals have a `thread_ts` (proposals created without Slack won't be reconciled)
+3. Look for "Failed to fetch thread history" warnings in daemon logs
+
+---
+
 ### Proposals not receiving thread replies
 
 **Symptom**: Replying "approve" in a proposal thread does nothing.

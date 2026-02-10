@@ -269,7 +269,9 @@ nebulus-atom overlord daemon restart
 3. Configures structured logging to `~/.atom/overlord/daemon.log`
 4. Loads the Overlord registry from `overlord.yml`
 5. Displays scheduled tasks (or "No scheduled tasks configured — scheduler will idle")
-6. Starts the daemon (Slack bot + scheduler loop)
+6. Starts the Slack bot (if tokens set) and waits for Socket Mode to connect
+7. **Reconciles pending proposals** — reads Slack threads for any approve/deny replies missed while offline, updates proposal states, and notifies in threads
+8. Starts the scheduler loop and cleanup loop
 
 **What the daemon does:**
 - Connects to Slack via Socket Mode (if tokens set)
