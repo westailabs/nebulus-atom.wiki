@@ -45,10 +45,10 @@ Nebulus Swarm extends Nebulus Atom into a multi-agent system:
 
 ## Project Status
 
-- **Version:** 2.3.0
+- **Version:** 2.5.0
 - **Python:** 3.12+
 - **License:** See repository
-- **1247 tests passing** (421 Overlord tests)
+- **1356 tests passing** (574 Overlord tests)
 
 ## Architecture Overview
 
@@ -79,5 +79,5 @@ nebulus-atom/
 │   ├── dashboard/          # Streamlit monitoring UI
 │   └── reviewer/           # Automated PR review
 │
-└── tests/                  # 1247 tests (pytest)
+└── tests/                  # 1356 tests (pytest)
 ```
