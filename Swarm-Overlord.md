@@ -66,6 +66,19 @@ Confidence-based auto-dispatch logic:
 - Suggests reviewer assignments based on affected projects
 - Tracks dispatch outcomes for learning
 
+### Dispatcher (GateFlow Pattern)
+The Dispatcher manages the execution lifecycle of tasks using the **GateFlow (Verify-Fix-Re-verify)** pattern. It ensures high reliability by triaging worker output and automatically retrying failed reviews.
+
+- **Structured Return Protocol**: Workers emit a machine-parseable `---NEBULUS-RETURN---` block at the end of their output.
+  - **Fields**: `STATUS`, `SUMMARY`, `FILES_CREATED`, `FILES_MODIFIED`, `TESTS_PASSED`, `TESTS_FAILED`, `BLOCKERS`, `NEXT_ACTION`.
+  - **Triage**: The Dispatcher parses this block to detect `blocked` or `error` states immediately, failing the task with diagnostic context before proceeding to the formal review step.
+- **Verify-Fix Loop**: If a task passes triage but fails the subsequent review step, the Dispatcher enters a fix pass.
+  - A `FixContext` is built containing the original brief, review feedback, attempt count, and previous output.
+  - A new `MISSION_BRIEF` is generated with this context to guide the worker's fix attempt.
+- **Retry Policy**: 
+  - **Max Retries**: Defaults to 2 (configurable per-task via `work_queue.tasks.max_retries`).
+  - **Scope**: Only review failures trigger retries; execution failures (e.g., API errors, timeouts) fail immediately to prevent infinite loops and budget waste.
+
 ## Phase 3: Slack + Background Mode
 
 ### Slack Command Router (112 tests)
